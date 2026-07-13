@@ -1,0 +1,52 @@
+trip = read.csv(file.choose())
+install.packages("tidyverse")
+library(tidyverse)
+trip$type = str_sub(trip$度假项目主标题,2,4)
+trip$trans = case_when(str_detect(trip$套餐,"飞机") ~ "飞机",
+                       str_detect(trip$套餐,"高铁") ~ "高铁",
+                       str_detect(trip$套餐,"火车") ~ "火车",
+                       str_detect(trip$套餐,"大巴") ~ "大巴",
+                       TRUE~"其他")
+luxury ="五星|豪华|奢华|VIP|商务|奢享|铂金|至尊|尊享|顶级|高端|高档|定制"
+expens = "品质|四星|精品|精致|精华|经典|升级|舒适"
+trip$condition = case_when(str_detect(trip$度假项目主标题,luxury) ~ "豪华",
+                           str_detect(trip$度假项目主标题,expens) ~ "轻奢",
+                           TRUE~"普通")
+table(trip$condition )
+text = "订单号 2026-05-06，金额199元，done"
+t = str_extract(text, "\\d+(?=元)")  
+trip$days = str_extract(trip$度假项目主标题,"\\d(?=天)")
+dest <- "马尔代夫|巴厘岛|普吉岛|三亚|欧洲"
+trip$dest = str_extract(trip$度假项目主标题, dest)
+table(trip$dest)
+
+coffee_temp = c("hot","ice")
+cate = c("美式","拿铁")
+str_length(coffee_temp)
+str_sub(coffee_temp,1,2)
+str_c(coffee_temp,cate, sep="")
+str_detect(coffee_temp,"hot")
+str_subset(coffee_temp,"hot")
+ls = lm(满意度~商家评级,trip)
+summary(ls)
+ls["coefficients"]
+ls[1]
+ls[[1]]
+ls <- list(
+  name = "Alice",
+  age = 25,
+  scores = c(85, 92, 78),
+  matrix = matrix(1:4, nrow = 2),
+  nested = list(a = 1, b = 2)
+)
+ls3 = ls[3]
+ls3 = ls[[3]]
+ls3 = ls$score
+ls$nested$a
+ls[[5]][[1]]
+ls[[3]][[3]]
+ls$score$3
+summary(trip1
+        )
+library(bruceR)
+Describe()

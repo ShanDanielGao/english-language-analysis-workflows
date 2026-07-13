@@ -1,0 +1,104 @@
+theme_by_party = sotu_words %>%
+  filter(party %in% c("Democratic", "Republican")) %>%
+  inner_join(theme_dictionary, by = "word") %>%
+  count(party, category, name = "theme_words") 
+  
+party_total_words = sotu_words %>%
+  filter(party %in% c("Democratic", "Republican")) %>%
+  count(party, name = "total_words")
+  
+party_ratio = left_join(theme_by_party,party_total_words,by = "party") %>%
+  mutate(words_per_1000 = theme_words / total_words * 1000)
+
+p = party_ratio %>%
+  ggplot(aes(x = category, y = words_per_1000, fill = party)) +
+  geom_col(position = "dodge") +
+  labs(
+    x = "Policy theme",
+    y = "Theme words per 1000 words",
+    fill = "Party",
+    title = "Selected Theme Words by Party"
+  )
+
+theme_dictionary <- tibble(
+  category = c(
+    rep("economy", 12),
+    rep("security", 12),
+    rep("education", 8),
+    rep("health", 9),
+    rep("immigration", 8),
+    rep("environment", 9),
+    rep("technology",5)
+  ),
+  word = c(
+    # economy
+    "economy", "economic", "jobs", "job", "employment", "tax", "taxes",
+    "business", "industry", "industries", "growth", "market",
+    # security
+    "war", "security", "defense", "military", "army", "navy", "enemy",
+    "terror", "terrorism", "terrorist", "weapon", "weapons",
+    # education
+    "education", "school", "schools", "college", "colleges", "teacher",
+    "teachers", "students",
+    # health
+    "health", "care", "healthcare", "medicine", "medical", "hospital",
+    "insurance", "medicare", "disease",
+    # immigration
+    "immigration", "immigrant", "immigrants", "border", "borders",
+    "visa", "citizenship", "alien",
+    # environment
+    "environment", "environmental", "climate", "energy", "clean", "pollution",
+    "conservation", "natural", "resources",
+    #technology
+    "science", "technology", "research", "innovation", "computer"
+  )
+)
+theme_counts <- sotu_words %>%
+  inner_join(theme_dictionary, by = "word") %>%
+  count(year, category, name = "theme_words")
+total_words_by_year <- sotu_words %>%
+  count(year, name = "total_words")
+theme_ratio <- theme_counts %>%
+  left_join(total_words_by_year, by = "year") %>%
+  mutate(words_per_1000 = theme_words / total_words * 1000) 
+p1 = theme_ratio %>%
+  ggplot(aes(x = year, y = words_per_1000, color = category)) +
+  geom_line(alpha = 0.35) +
+  geom_smooth(se = FALSE, linewidth = 1) +
+  labs(
+    x = "Year",
+    y = "Theme words per 1000 words",
+    color = "Selected theme",
+    title = "Selected Theme Trends in State of the Union Addresses"
+  )
+p2 = theme_ratio %>%
+  ggplot(aes(x = year, y = words_per_1000)) +
+  geom_line(alpha = 0.35) +
+  geom_smooth(se = FALSE, linewidth = 1) +
+  facet_wrap(~ category, scales = "free_y") +
+  labs(
+    x = "Year",
+    y = "Theme words per 1000 words",
+    title = "Selected Theme Trends by Category"
+  )
+
+#scale_x_reverse(breaks = seq(1790, 2016, by = 10))对原本的x轴进一步设置，
+#reverse将1790-2016换为2016-1790，seq设置以10为递进作为的x轴坐标轴，
+#coord_flip()互换xy轴
+
+theme_ratio_tech <- theme_counts %>%
+  left_join(total_words_by_year, by = "year") %>%
+  mutate(words_per_1000 = theme_words / total_words * 1000) %>%
+  filter(category == "technology")
+p3 = theme_ratio_tech %>%
+  ggplot(aes(x = year, y = words_per_1000, color = category)) +
+  geom_line(alpha = 0.35) +
+  geom_smooth(se = FALSE, linewidth = 1) +
+  scale_x_reverse(breaks = seq(1790, 2016, by = 10))+
+  coord_flip()+
+  labs(
+    x = "Tech words per 1000 words",
+    y = "Year",
+    title = "Tech Theme Trends in State of the Union Addresses"
+  )
+
